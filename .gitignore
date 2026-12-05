@@ -1,0 +1,9 @@
+node_modules/
+data/
+chat-media/
+.env
+.env.local
+*.log
+*.jks
+*.apk
+.DS_Store

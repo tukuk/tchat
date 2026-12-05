@@ -1,0 +1,28 @@
+{
+  "name": "tchat",
+  "version": "1.0.0",
+  "description": "Tukuk-OS T Chat Messenger",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "build": "node --check index.js && node --check src/chat.js",
+    "lint": "node --check index.js && node --check src/chat.js",
+    "test": "node --check index.js && echo \"TChat syntax OK\"",
+    "health": "node scripts/health-check.js",
+    "backup": "node scripts/backup.js",
+    "status": "node scripts/status.js",
+    "clean": "node scripts/clean.js",
+    "test:all": "node scripts/test-runner.js",
+    "setup": "bash scripts/install-all.sh"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.16.0",
+    "cors": "^2.8.5",
+    "compression": "^1.7.4",
+    "axios": "^1.6.8"
+  },
+  "author": "Tukuk",
+  "license": "ISC"
+}

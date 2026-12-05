@@ -1,0 +1,6 @@
+{
+  "name": "T Chat",
+  "description": "Tukuk-OS T Chat Messenger — lightweight real-time messaging, media sharing, WebRTC calls, and 2G data-saver mode.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
