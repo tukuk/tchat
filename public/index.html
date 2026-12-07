@@ -709,19 +709,8 @@
   #wGot .wg b { color:#e4e6eb; }
   #wGot .wg button { background:#0a7cff; color:#fff; }
   #wGot .wg.pcard { border-color:#0a7cff; }
-
-  /* Responsive font scaling for mobile & tablets */
-  @media (max-width: 768px) {
-    body { font-size: 16px; }
-    .bub { font-size: 17px !important; padding: 9px 13px 7px; }
-    #inp { font-size: 16px !important; }
-    #q { font-size: 16px !important; }
-    .chatrow .nm { font-size: 1rem; }
-    .chatrow .pv { font-size: 0.88rem; }
-    #top .who b { font-size: 1.05rem; }
-    #top .who span { font-size: 0.82rem; }
-  }
 </style>
+<link rel="stylesheet" href="/ui-polish.css">
 </head>
 <body>
 <header><a class="back" href="/apps">← Apps</a><h1><img class="hlogo" src="/icons/apps/chat.svg?v=3" alt=""> T Chat</h1></header>
@@ -2412,15 +2401,22 @@ window.addEventListener('error', (e) => {
   // ═══ Video/voice calls (WebRTC) + caller ID + prank mode ═══
   // Signalling (SDP/ICE/controls) rides the existing SSE channel; media
   // flows directly between devices. Prank mode, on the other hand, never touches the network.
-  const RTC_CFG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+  const RTC_CFG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }], iceCandidatePoolSize: 1 };
   // The ICE configuration can be refreshed from the server (/api/chat/ice) so a TURN relay
   // is used when one is configured; the public STUN servers stay as fallback if the server is unavailable.
   let ICE_CFG = RTC_CFG;
   let iceT0 = 0;
   async function refreshIce(force) {
     if (!force && Date.now() - iceT0 < 30 * 60e3) return;   // 30-minute cache
-    try { const j = await call('/ice'); if (j && Array.isArray(j.iceServers) && j.iceServers.length) { ICE_CFG = { iceServers: j.iceServers }; iceT0 = Date.now(); } }
+    let timeout;
+    try {
+      const controller = new AbortController();
+      timeout = setTimeout(() => controller.abort(), 2000);
+      const j = await call('/ice', { signal: controller.signal });
+      if (j && Array.isArray(j.iceServers) && j.iceServers.length) { ICE_CFG = { iceServers: j.iceServers, iceCandidatePoolSize: 1 }; iceT0 = Date.now(); }
+    }
     catch { ICE_CFG = RTC_CFG; }
+    finally { clearTimeout(timeout); }
   }
   const RING_WAIT = 35000, CALL_TIMEOUT = 25000;
   let C = null, ringNode = null, pkKind = 'video', pkPersona = 'none';
@@ -2489,9 +2485,16 @@ window.addEventListener('error', (e) => {
   }
 
   // ── Devices + RTCPeerConnection ──
-  function getMedia(kind) {
+  function getMedia(kind, group) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('The browser needs HTTPS for camera/microphone.'));
-    const c = kind === 'audio' ? { audio: true } : { audio: true, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } };
+    const lowBandwidth = group || lite;
+    const video = {
+      facingMode: 'user',
+      width: { ideal: lowBandwidth ? 320 : 640 },
+      height: { ideal: lowBandwidth ? 240 : 480 },
+      frameRate: { ideal: lowBandwidth ? 15 : 24 }
+    };
+    const c = kind === 'audio' ? { audio: true } : { audio: true, video };
     return navigator.mediaDevices.getUserMedia(c);
   }
   const sig = (to, ev, data) => (!to ? Promise.resolve() : post('/call', { to, ev, data: data || {} }).catch(() => {}));
@@ -2595,6 +2598,7 @@ window.addEventListener('error', (e) => {
       toast('Camera/microphone not responding — call cancelled.');
       endCall(true);
     }, 25000);
+    const iceReady = refreshIce();
     try { sess.local = await getMedia(kind); }
     catch (e) {
       if (C !== sess) return;
@@ -2606,7 +2610,8 @@ window.addEventListener('error', (e) => {
     clearTimeout(sess.ringT);
     $('cLocal').srcObject = C.local;
     callEl().classList.add('vid');
-    await refreshIce();
+    await iceReady;
+    if (C !== sess) return;
     C.pc = newPC(peer.id);
     for (const t of C.local.getTracks()) C.pc.addTrack(t, C.local);
     C.ringT = setTimeout(() => { if (C && C.state === 'out') { missedCall(C.peer.name, 'no answer'); endCall(true); } }, RING_WAIT);
@@ -2626,13 +2631,15 @@ window.addEventListener('error', (e) => {
     // Same rule as the caller: never wait for permission indefinitely. The ringtone ends
     // on the caller's side (RING_WAIT) if we fail to answer.
     c.ringT = setTimeout(() => { if (C === c) { sig(c.peer.id, 'reject', {}); endCall(true); toast('Camera/microphone not responding.'); } }, 25000);
+    const iceReady = refreshIce();
     try { c.local = await getMedia(c.kind); }
     catch { clearTimeout(c.ringT); sig(c.peer.id, 'reject', {}); endCall(true); return toast('Allow camera & microphone to answer.'); }
     if (!C || C !== c) return;
     clearTimeout(c.ringT);
     $('cLocal').srcObject = c.local;
     callEl().classList.add('vid');
-    await refreshIce();
+    await iceReady;
+    if (C !== c) return;
     c.pc = newPC(c.peer.id);
     for (const t of c.local.getTracks()) c.pc.addTrack(t, c.local);
     c.state = 'wait';
@@ -2646,7 +2653,7 @@ window.addEventListener('error', (e) => {
     if (!r || r.kind !== 'dm') return toast('Calls are only available in chats.');
     if (r.blocked) return toast('This chat is frozen — unblock first.');
     if (!r.peerId) return toast('Unknown partner.');
-    if (lite && kind === 'video') toast('Data saver mode on — video may stutter, try 📞 voice.');
+    if (lite && kind === 'video') toast('Data saver mode on — using lower video quality.');
     startCall({ id: r.peerId, name: r.title }, kind);
   }
   function toggleMute() {
@@ -2829,11 +2836,12 @@ window.addEventListener('error', (e) => {
     if (!window.RTCPeerConnection) return toast('This browser does not support WebRTC calls.');
     if (!online) return toast('Offline — real calls need internet.');
     if ((r.memberCount || (r.memberIds || []).length) > GC_MAX) return toast('Group calls support up to ' + GC_MAX + ' members.');
-    if (lite && kind === 'video') toast('Data saver mode on — video may stutter, try 📞 voice.');
+    if (lite && kind === 'video') toast('Data saver mode on — using lower video quality.');
     let local;
     const sess = { roomId: r.id, title: r.title || 'Group', kind, callId: '', dir: 'out', state: 'out', peers: new Map(), local: null, joinedAt: Date.now(), t0: 0, iv: null, ringT: null };
     GC = sess;
-    try { local = await getMedia(kind); }   // permission is asked before ringing so nothing hangs
+    const iceReady = refreshIce();
+    try { local = await getMedia(kind, true); }   // permission is asked before ringing so nothing hangs
     catch (e) {
       if (GC !== sess) return;
       GC = null;
@@ -2848,7 +2856,8 @@ window.addEventListener('error', (e) => {
     $('cAva').textContent = '👥'; $('cAva').style.background = '#3a4f6e'; $('cBio').textContent = '';
     $('cStat').textContent = 'Calling group…';
     gcPaintInfo(); callPaint('out');
-    await refreshIce();
+    await iceReady;
+    if (GC !== sess) return;
     try {
       const j = await post('/call', { room: r.id, ev: 'ring', data: { kind } });
       sess.callId = (j && j.callId) || '';
@@ -2882,12 +2891,14 @@ window.addEventListener('error', (e) => {
     const sess = GC;
     clearTimeout(sess.ringT); stopRing();
     sess.ringT = setTimeout(() => { if (GC === sess && GC.state === 'in') { GC = null; callHide(); toast('Camera/microphone not responding.'); } }, 25000);
-    try { sess.local = await getMedia(sess.kind); } catch { if (GC === sess) gcReset(true); return toast('Allow camera & microphone to answer.'); }
+    const iceReady = refreshIce();
+    try { sess.local = await getMedia(sess.kind, true); } catch { if (GC === sess) gcReset(true); return toast('Allow camera & microphone to answer.'); }
     if (GC !== sess) return;
     clearTimeout(sess.ringT);
     $('cLocal').srcObject = sess.local;
     if (sess.kind !== 'audio') callEl().classList.add('vid');
-    await refreshIce();
+    await iceReady;
+    if (GC !== sess) return;
     sess.joinedAt = Date.now();
     sess.state = 'on'; sess.t0 = Date.now();
     callPaint('on');

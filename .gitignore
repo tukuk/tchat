@@ -6,4 +6,6 @@ chat-media/
 *.log
 *.jks
 *.apk
+/actions-runner/
+/tchat.tar.gz
 .DS_Store

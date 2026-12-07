@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
+const { createRateLimiter } = require('./rate-limit');
 
 const DEFAULT_PATH = path.join(__dirname, '..', 'data', 'chat.json');
 const MAX_MSG = 500;        // message length
@@ -881,6 +882,7 @@ function initVapid() {
   } catch { /* crypto is unavailable */ }
 }
 function vapidPubB64() {
+  if (process.env.VAPID_PUBLIC_KEY) return process.env.VAPID_PUBLIC_KEY;
   initVapid();
   const s = load();
   if (!s.vapid) return null;
@@ -1969,7 +1971,7 @@ function cleanBody(x) { return x && typeof x === 'object' ? x : {}; }
 function mount(app, deps) {
   const d = deps || {};
   if (d.path) setPath(d.path); // follow the store's existing data directory (not hardcoded)
-  const rateLimit = d.rateLimit;
+  const rateLimit = d.rateLimit || createRateLimiter;
   const store = d.store;
   const lim = (opt) => (rateLimit ? rateLimit(opt) : (req, res, next) => next());
 

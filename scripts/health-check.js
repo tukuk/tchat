@@ -1,50 +1,54 @@
-/**
- * T Chat Health Check Script
- * Verifies that the Express server responds and chat.json is valid.
- */
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+'use strict';
 
-const PORT = process.env.PORT || 3001;
-const DATA_FILE = path.join(__dirname, '..', 'data', 'chat.json');
+const fs = require('node:fs');
+const path = require('node:path');
 
-console.log('[HealthCheck] Checking T Chat server status...');
+const endpoint = process.env.TCHAT_HEALTH_URL || `http://127.0.0.1:${process.env.PORT || 3002}/health`;
+const dataFile = path.join(__dirname, '..', 'data', 'chat.json');
+const attempts = 10;
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// 1. Check data file
-try {
-  if (fs.existsSync(DATA_FILE)) {
-    const raw = fs.readFileSync(DATA_FILE, 'utf8');
-    const data = JSON.parse(raw);
-    const usersCount = Object.keys(data.users || {}).length;
-    const roomsCount = Object.keys(data.rooms || {}).length;
-    console.log(`[HealthCheck] ✓ chat.json is valid. Users: ${usersCount}, Rooms: ${roomsCount}`);
-  } else {
-    console.log('[HealthCheck] ℹ chat.json not created yet (will be created on first start).');
+function verifyChatStore() {
+  if (!fs.existsSync(dataFile)) {
+    console.log('[health] chat.json has not been created yet.');
+    return;
   }
-} catch (err) {
-  console.error('[HealthCheck] ✗ chat.json is corrupt or invalid JSON:', err.message);
-  process.exit(1);
+
+  const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+  const users = Object.keys(data.users || {}).length;
+  const rooms = Object.keys(data.rooms || {}).length;
+  console.log(`[health] chat.json is valid (${users} users, ${rooms} rooms).`);
 }
 
-// 2. Check HTTP endpoint
-const req = http.get(`http://127.0.0.1:${PORT}/api/chat/me`, res => {
-  let body = '';
-  res.on('data', chunk => body += chunk);
-  res.on('end', () => {
-    try {
-      const json = JSON.parse(body);
-      console.log(`[HealthCheck] ✓ Server responding on port ${PORT}. Status code: ${res.statusCode}`);
-      console.log(`[HealthCheck] ✓ API response:`, json);
-      process.exit(0);
-    } catch {
-      console.log(`[HealthCheck] ✓ Server online (status ${res.statusCode}), but response was non-JSON.`);
-      process.exit(0);
-    }
-  });
-});
+async function checkHealth() {
+  let lastError;
 
-req.on('error', err => {
-  console.warn(`[HealthCheck] ⚠ Server not running on port ${PORT} (${err.message}). Start with 'npm start' or 'pm2 start'.`);
-  process.exit(2);
-});
+  try {
+    verifyChatStore();
+  } catch (error) {
+    console.error(`[health] chat.json is corrupt or invalid JSON: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(2000) });
+      const body = await response.json().catch(() => null);
+      if (response.ok && body && body.ok === true) {
+        console.log(`[health] T Chat is healthy at ${endpoint}`);
+        return;
+      }
+      lastError = new Error(`unexpected response: HTTP ${response.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+
+    if (attempt < attempts) await delay(1000);
+  }
+
+  console.error(`[health] T Chat did not become healthy at ${endpoint}: ${lastError.message}`);
+  process.exitCode = 1;
+}
+
+checkHealth();

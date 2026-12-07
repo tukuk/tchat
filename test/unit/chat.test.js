@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const chat = require('./src/chat');
+const chat = require('../../src/chat');
 
 function fresh() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tukuk-chat-'));

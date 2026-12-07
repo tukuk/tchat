@@ -5,23 +5,25 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "node index.js",
-    "build": "node --check index.js && node --check src/chat.js",
-    "lint": "node --check index.js && node --check src/chat.js",
-    "test": "node --check index.js && echo \"TChat syntax OK\"",
-    "health": "node scripts/health-check.js",
-    "backup": "node scripts/backup.js",
-    "status": "node scripts/status.js",
-    "clean": "node scripts/clean.js",
-    "test:all": "node scripts/test-runner.js",
-    "setup": "bash scripts/install-all.sh"
+    "dev": "node --watch index.js",
+    "test": "npm run test:syntax && npm run test:unit && npm run test:integration && npm run test:security && npm run test:deployment",
+    "test:syntax": "node scripts/check-syntax.js",
+    "test:unit": "node --test test/unit/*.test.js",
+    "test:integration": "node --test test/integration/*.test.js",
+    "test:smoke": "node --test test/integration/server.test.js",
+    "test:security": "node --test test/security/*.test.js",
+    "test:deployment": "node --test test/deployment/*.test.js",
+    "test:scale": "node --max-old-space-size=512 scripts/sse-scale-test.js",
+    "test:watch": "node --test --watch test/unit/*.test.js test/integration/*.test.js test/security/*.test.js test/deployment/*.test.js",
+    "build": "npm run test:syntax",
+    "health": "node scripts/health-check.js"
   },
   "dependencies": {
     "express": "^4.19.2",
     "ws": "^8.16.0",
     "cors": "^2.8.5",
     "compression": "^1.7.4",
-    "axios": "^1.22.0"
+    "axios": "^1.6.8"
   },
   "author": "Tukuk",
   "license": "ISC"
