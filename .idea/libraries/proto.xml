@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="proto">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/build-chat/proto.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

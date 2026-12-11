@@ -1,0 +1,15 @@
+name = "tchat"
+main = "cloudflare-worker/index.js"
+compatibility_date = "2026-12-11"
+
+[assets]
+directory = "./public"
+
+[[kv_namespaces]]
+binding = "TCHAT_KV"
+id = "33311b364d7d4f0fbb4c4b782e340e3a"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tchat-db"
+database_id = "516553f9-c7eb-461e-a684-fa569dd40cca"

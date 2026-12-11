@@ -1,0 +1,14 @@
+=== how theme.css is referenced (cache-busted?):
+     33 "/theme.css"
+=== any asset-version helper:
+src/brain/media-search.js:186:      url: `https://www.youtube.com/watch?v=${id}`,
+src/server.js:11766:function refreshLive(){var l=window.__trfLive;if(!l||!LIVE_ON)return;l.setUrl(LIVE_BASE+'?v='+Date.now());}
+src/server.js:22200:  chat: { ic: '/icons/apps/chat.svg?v=3', title: 'T Chat', desc: 'A real messenger in your browser that keeps working on weak networks (2G/3G/4G/GPRS). Install as an app on Android, iOS, Windows, Linux & Huawei, or download the native Android APK directly (beta — stable coming soon). Name + password signup, permanent Tukuk ID, public room, 1-to-1 DMs and groups, video & voice calls (WebRTC) with TukuCaller-style caller ID, fake-call prank mode (no network needed), voice messages, offline outbox (auto-resend), data-saving mode (tap-to-load media), read receipts ✓✓, photo & video sending, reply, forward, reactions, edit, pin messages, search, friends & blocking, wallpapers & sounds.' }
+src/server.js:22336:// file's mtime (?v=…) so the URL changes on every deploy → guaranteed edge MISS on
+src/server.js:22346:      .replace('src="/games/tukuk-strike/engine.js"', 'src="/games/tukuk-strike/engine.js?v=' + stamp('engine.js') + '"')
+src/server.js:22347:      .replace('src="/games/tukuk-strike/game.js"', 'src="/games/tukuk-strike/game.js?v=' + stamp('game.js') + '"');
+
+NEXT                        LEFT LAST                        PASSED UNIT               ACTIVATES
+Fri 2026-10-30 04:37:05 +08  15h Thu 2026-10-29 04:38:04 +08 8h ago tukuk-update.timer tukuk-update.service
+
+enabled
