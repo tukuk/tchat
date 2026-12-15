@@ -21,12 +21,24 @@ const chat = require('./src/chat');
 const app = express();
 const server = http.createServer(app);
 
-app.use(cors());
-app.use(compression());
+app.use(cors({
+  origin: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Cache-Control', 'X-Requested-With'],
+  exposedHeaders: ['Content-Type', 'Content-Range', 'Accept-Ranges']
+}));
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path === '/api/chat/stream') return false;
+    return compression.filter(req, res);
+  }
+}));
 app.use(express.json({ limit: '64mb' }));
 app.use(express.urlencoded({ extended: true, limit: '64mb' }));
 
 app.get('/health', (_req, res) => res.status(200).json({ ok: true }));
+app.get('/apps', (_req, res) => res.redirect('/'));
+app.get('/favicon.ico', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'icons', 'apps', 'chat.svg')));
 
 // Serve static chat client
 app.use(express.static(path.join(__dirname, 'public')));

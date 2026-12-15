@@ -1,14 +1,10 @@
 {
-  "id": "/apps/chat",
+  "id": "/",
   "name": "T Chat — Tukuk Messenger",
   "short_name": "T Chat",
-<<<<<<< HEAD
-  "description": "A messenger that still works on 2G/3G/4G/GPRS: offline outbox, data-saver mode, video & voice calls, caller ID and a prank mode.",
-=======
-  "description": "TChat,
->>>>>>> 7cff779 (Update standalone tchat: perfect media, calls, stories, feed, and updated README)
-  "start_url": "/apps/chat",
-  "scope": "/apps/",
+  "description": "A messenger that still works on 2G/3G/4G/GPRS: offline outbox, data-saver mode, video & voice calls, caller ID and more.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "background_color": "#0b141a",
