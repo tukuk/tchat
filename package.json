@@ -28,7 +28,10 @@
     "deploy": "node scripts/cf-deploy.js",
     "deploy:pages": "npx wrangler pages deploy public --project-name=tchat",
     "ship": "npm run test:syntax && npm run push && npm run deploy",
-    "sync": "git pull origin main && npm run push"
+    "sync": "git pull origin main && npm run push",
+    "server:setup": "bash scripts/setup-server.sh",
+    "server:watchdog": "bash scripts/watchdog.sh",
+    "server:repair": "bash scripts/repair.sh"
   },
   "dependencies": {
     "11": "^0.0.1",

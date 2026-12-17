@@ -1,0 +1,8 @@
+[Unit]
+Description=Watchdog & Self-Healing for T Chat
+After=tchat.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/tchat
+ExecStart=/bin/bash /opt/tchat/scripts/watchdog.sh
