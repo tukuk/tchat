@@ -2156,8 +2156,7 @@ function mount(app, deps) {
         'Content-Type': rec.mime,
         'Accept-Ranges': 'bytes',
         'Cache-Control': 'private, max-age=86400',
-        'Access-Control-Allow-Origin': '*',
-        'Cross-Origin-Resource-Policy': 'cross-origin',
+        'Cross-Origin-Resource-Policy': 'same-origin',
         'Last-Modified': new Date(rec.ts || Date.now()).toUTCString(),
       };
       if (rec.kind === 'file') {

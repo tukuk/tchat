@@ -6,6 +6,12 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
+    "status": "node scripts/status.js",
+    "health": "node scripts/health-check.js",
+    "clean": "node scripts/clean.js",
+    "lint": "node scripts/lint.js",
+    "backup": "node scripts/backup.js",
+    "icons": "node scripts/generate-chat-icons.js",
     "test": "npm run test:syntax && npm run test:unit && npm run test:integration && npm run test:security && npm run test:deployment",
     "test:syntax": "node scripts/check-syntax.js",
     "test:unit": "node --test test/unit/*.test.js",
@@ -15,15 +21,22 @@
     "test:deployment": "node --test test/deployment/*.test.js",
     "test:watch": "node --test --watch test/unit/*.test.js test/integration/*.test.js test/security/*.test.js test/deployment/*.test.js",
     "build": "npm run test:syntax",
-    "lint": "npm run test:syntax",
-    "pages:sync": "node scripts/sync-pages.js",
-    "health": "node scripts/health-check.js"
+    "push": "node scripts/git-sync.js",
+    "push:github": "node scripts/git-sync.js",
+    "cf:dev": "npx wrangler dev",
+    "cf:deploy": "node scripts/cf-deploy.js",
+    "deploy": "node scripts/cf-deploy.js",
+    "deploy:pages": "npx wrangler pages deploy public --project-name=tchat",
+    "ship": "npm run test:syntax && npm run push && npm run deploy",
+    "sync": "git pull origin main && npm run push"
   },
   "dependencies": {
+    "11": "^0.0.1",
     "24": "^0.0.0",
     "axios": "^1.6.8",
     "compression": "^1.7.4",
     "cors": "^2.8.5",
+    "eslint": "^10.17.0",
     "express": "^4.19.2",
     "wrangler": "^4.173.1",
     "ws": "^8.16.0"
@@ -32,5 +45,9 @@
   "license": "ISC",
   "devDependencies": {
     "cf": "^1.1.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261210.1": true,
+    "esbuild@0.28.2": true
   }
 }

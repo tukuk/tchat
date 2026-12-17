@@ -1135,19 +1135,7 @@ window.addEventListener('error', (e) => {
 <script>
 (() => {
   const $ = s => document.getElementById(s);
-  const HOST = (location.hostname || '').toLowerCase();
-  const SAME_ORIGIN = !HOST || /^(localhost|127\.0\.0\.1|tchat\.tukuk\.org|tukuk\.org|www\.tukuk\.org|sms\.tukuk\.org)$/i.test(HOST) || /\.(workers\.dev|run\.app)$/i.test(HOST);
-  const ORIGIN_BASE = SAME_ORIGIN ? '' : 'https://tchat.tukuk.org';
-  const API = ORIGIN_BASE + '/api/chat';
-  const absUrl = u => (u && typeof u === 'string' && u.startsWith('/') && ORIGIN_BASE ? ORIGIN_BASE + u : u);
-  function fixUrls(v) {
-    if (!ORIGIN_BASE || !v || typeof v !== 'object') return v;
-    if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) fixUrls(v[i]); return v; }
-    if (typeof v.url === 'string' && v.url.startsWith('/')) v.url = ORIGIN_BASE + v.url;
-    if (typeof v.avatar === 'string' && v.avatar.startsWith('/')) v.avatar = ORIGIN_BASE + v.avatar;
-    for (const k of Object.keys(v)) { if (v[k] && typeof v[k] === 'object') fixUrls(v[k]); }
-    return v;
-  }
+  const API = '/api/chat';
   const TKEY = 'tukuk-chat-token', NKEY = 'tukuk-chat-name', RKEY = 'tukuk-chat-room', PK = 'tukuk-chat-pref';
   const REACTS = ['❤️','👍','😂','😮','😢','🔥'];
   const CCOL = ['#e17076','#65aadd','#7bc862','#a584cf','#ecb8a0','#65c5db'];
@@ -1204,7 +1192,6 @@ window.addEventListener('error', (e) => {
     const res = await fetch(API + p, o);
     let j = {};
     try { j = await res.json(); } catch { j = { error: 'Invalid server response.' }; }
-    fixUrls(j);
     if (!res.ok || j.error) { const e = new Error(j.error || ('HTTP ' + res.status)); e.status = res.status; throw e; }
     return j;
   }
@@ -1473,7 +1460,6 @@ window.addEventListener('error', (e) => {
         p.xhr = null;
         let j = {};
         try { j = JSON.parse(x.responseText || '{}'); } catch { j = { error: 'Invalid server response (' + x.status + ').' }; }
-        fixUrls(j);
         if (x.status >= 200 && x.status < 300 && !j.error) { p.media = j.media; p.id = j.media.id; resolve(j.media); }
         else reject(new Error(j.error || 'Upload failed (' + x.status + ').'));
       };
@@ -1970,7 +1956,6 @@ window.addEventListener('error', (e) => {
     if (!data || ev === 'ping') return;
     let j = null;
     try { j = JSON.parse(data); } catch { return; }
-    fixUrls(j);
     applyFrame(ev, j);
   }
   function applyFrame(ev, j) {
@@ -3403,7 +3388,7 @@ window.addEventListener('error', (e) => {
   // Save to device: needs a fetch (blob) so the file name can be set.
   async function saveMedia(x) {
     try {
-      const res = await fetch(absUrl(x.url), { headers: { 'Authorization': 'Bearer ' + token } });
+      const res = await fetch(x.url, { headers: { 'Authorization': 'Bearer ' + token } });
       if (!res.ok) throw new Error('Download failed (' + res.status + ').');
       const blob = await res.blob();
       const a = document.createElement('a');
@@ -4145,21 +4130,18 @@ window.addEventListener('error', (e) => {
   $('stApkPwa').onclick = () => window.open('https://www.pwabuilder.com/?url=' + encodeURIComponent(location.origin + '/apps/chat'), '_blank', 'noopener');
   // Universal download page — auto-picks the APK (Android/Huawei/ChromeOS), PWA
   // (Windows/Linux/macOS) or Add to Home Screen (iOS) based on the visitor's OS.
-  $('stUniversal').onclick = () => { location.href = ORIGIN_BASE + '/download'; };
+  $('stUniversal').onclick = () => { location.href = '/download'; };
 
-  // Custom domain: adjust notes & links when the app is opened on tchat.tukuk.org or live mirrors (chat.tukuk.org / sms.tukuk.org).
-  const IS_MIRROR = /^(chat|sms)\.tukuk\.org$/i.test(location.hostname) || /\.(workers\.dev|github\.io)$/i.test(location.hostname);
-  const IS_TCHAT = /(^|\.)tchat\./i.test(location.hostname) || location.hostname === 'tchat.tukuk.org' || IS_MIRROR;
+  // Custom domain: adjust notes & links when the app is opened on tchat.tukuk.org.
+  const IS_TCHAT = /(^|\.)tchat\./i.test(location.hostname) || location.hostname === 'tchat.tukuk.org';
   const back = document.querySelector('header .back');
   if (IS_TCHAT) {
     // The "← Apps" link takes you back to tukuk.org (do not go through the 302 gate).
     if (back) { back.href = 'https://tukuk.org/apps'; back.textContent = '← Tukuk.org'; }
     const here = $('tchatHere');
-    if (here) here.textContent = location.hostname || 'tchat.tukuk.org';
+    if (here) here.textContent = 'tchat.tukuk.org';
     const note = $('tchatNote');
-    if (note) note.innerHTML = IS_MIRROR
-      ? 'Connected <b>live</b> to <b>tchat.tukuk.org</b> — messages, calls, media and your Tukuk ID sync in real time.'
-      : 'You are on the <b>dedicated T Chat space</b> — no search engine, no ads, strict CSP and a session separate from tukuk.org. Your Tukuk ID &amp; password stay the same.';
+    if (note) note.innerHTML = 'You are on the <b>dedicated T Chat space</b> — no search engine, no ads, strict CSP and a session separate from tukuk.org. Your Tukuk ID &amp; password stay the same.';
   }
 
   // ─── Social: avatar, follow, posts, stories, notifications ───
@@ -4199,7 +4181,7 @@ window.addEventListener('error', (e) => {
       x.open('POST', API + '/media' + q, true);
       x.setRequestHeader('Authorization', 'Bearer ' + token);
       x.setRequestHeader('Content-Type', (blob && blob.type) || 'application/octet-stream');
-      x.onload = () => { let o = {}; try { o = JSON.parse(x.responseText || '{}'); } catch { o = { error: 'Invalid response (' + x.status + ').' }; } fixUrls(o); if (x.status >= 200 && x.status < 300 && !o.error) resolve(o); else reject(new Error(o.error || 'Upload failed (' + x.status + ').')); };
+      x.onload = () => { let o = {}; try { o = JSON.parse(x.responseText || '{}'); } catch { o = { error: 'Invalid response (' + x.status + ').' }; } if (x.status >= 200 && x.status < 300 && !o.error) resolve(o); else reject(new Error(o.error || 'Upload failed (' + x.status + ').')); };
       x.onerror = () => reject(new Error('Network lost — upload failed.'));
       x.send(blob);
     });
