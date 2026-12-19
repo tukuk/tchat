@@ -9,6 +9,7 @@ actions-runner/
 .dev.vars
 .wrangler/
 .artifacts/
+config.yml
 *.log
 *.jks
 *.apk
