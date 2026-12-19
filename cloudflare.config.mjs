@@ -6,6 +6,9 @@ export default defineConfig({
     name: "tchat",
     entrypoint: "./worker-entry.js",
     compatibilityDate: "2026-12-11",
+    assets: {
+      directory: "./public",
+    },
     env: {
       ASSETS: bindings.assets({
         directory: "./public",

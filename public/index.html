@@ -25,38 +25,32 @@
   header .back { font-size:.88rem; color:var(--muted); text-decoration:none; }
   header .back:hover { color:var(--accent); }
 
-  #app { display:flex; height:calc(100vh - 53px); height:calc(100dvh - 53px); max-width:1100px; margin:0 auto; position:relative; }
-  #app[hidden] { display:none; }
+  #app { display:flex; width:100vw; height:100vh; height:100dvh; max-width:none; margin:0; position:fixed; inset:0; z-index:10; }
+  #app[hidden] { display:none !important; }
 
   /* ─── Auth ─── */
-  #auth { max-width:400px; margin:0 auto; padding:24px 18px; display:flex; flex-direction:column; justify-content:center; min-height:calc(100dvh - 53px); }
-  #auth .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 20px; box-shadow:0 12px 40px rgba(0,0,0,.28); }
-  #auth .brand { text-align:center; margin-bottom:16px; }
+  #auth { min-height:85vh; max-width:420px; margin:0 auto; padding:32px 16px; display:flex; flex-direction:column; justify-content:center; align-items:center; box-sizing:border-box; }
+  #auth .card { width:100%; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:28px 24px; box-shadow:0 12px 36px rgba(0,0,0,0.35); backdrop-filter:blur(10px); }
+  #auth .brand { text-align:center; margin-bottom:20px; }
   #auth .brand .logo { font-size:3rem; }
-  #auth .brand .logo img { width:76px; height:76px; border-radius:18px; box-shadow:0 10px 26px color-mix(in srgb, var(--accent) 40%, transparent); display:inline-block; }
-  #auth .brand h2 { margin:8px 0 3px; font-size:1.3rem; letter-spacing:.2px; }
-  #auth .brand p { margin:0 auto; color:var(--muted); font-size:.85rem; max-width:30ch; line-height:1.45; }
-  #auth .tabs { display:flex; gap:6px; margin-bottom:16px; background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:4px; }
-  #auth .tabs button { flex:1; background:none; border:none; color:var(--muted); border-radius:8px; padding:9px; font:inherit; font-size:.9rem; cursor:pointer; transition:background .18s, color .18s; }
-  #auth .tabs button.on { background:var(--accent); color:#fff; font-weight:700; box-shadow:0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent); }
-  #auth input { width:100%; box-sizing:border-box; background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px 13px; font:inherit; font-size:16px; margin-bottom:10px; outline:none; transition:border-color .15s, box-shadow .15s; }
-  #auth input:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
-  #auth .go { width:100%; background:var(--accent); border:none; color:#fff; border-radius:10px; padding:12px; font:inherit; font-size:.98rem; font-weight:700; cursor:pointer; transition:filter .15s, transform .06s; }
+  #auth .brand .logo img { width:80px; height:80px; border-radius:20px; box-shadow:0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); display:inline-block; }
+  #auth .brand h2 { margin:10px 0 4px; font-size:1.5rem; letter-spacing:.3px; font-weight:800; }
+  #auth .brand p { margin:0 auto; color:var(--muted); font-size:.9rem; max-width:32ch; line-height:1.5; }
+  #auth .tabs { display:flex; gap:6px; margin-bottom:20px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:4px; }
+  #auth .tabs button { flex:1; background:none; border:none; color:var(--muted); border-radius:8px; padding:10px; font-weight:600; font-size:.92rem; cursor:pointer; transition:all .18s; }
+  #auth .tabs button.on { background:var(--accent); color:#fff; font-weight:700; box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 40%, transparent); }
+  #auth input { width:100%; box-sizing:border-box; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:13px 15px; color:var(--text); font-size:16px; margin-bottom:12px; outline:none; transition:border-color .18s, box-shadow .18s; }
+  #auth input:focus { border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+  #auth .go { width:100%; background:var(--accent); border:none; color:#fff; border-radius:12px; padding:13px; font-weight:700; font-size:1rem; cursor:pointer; box-shadow:0 4px 16px color-mix(in srgb, var(--accent) 45%, transparent); transition:filter .18s, transform .1s; }
   #auth .go:hover { filter:brightness(1.08); }
   #auth .go:active { transform:translateY(1px); }
   #auth .go:disabled { opacity:.6; cursor:progress; }
-  #auth .reclink { text-align:center; margin-top:12px; }
-  #auth .reclink button { background:none; border:none; color:var(--muted); font:inherit; font-size:.82rem; cursor:pointer; padding:6px 10px; border-radius:8px; }
+  #auth .reclink { text-align:center; margin-top:16px; }
+  #auth .reclink button { background:none; border:none; color:var(--muted); font:inherit; font-size:.88rem; cursor:pointer; padding:6px 12px; border-radius:8px; transition:color .18s, background .18s; }
   #auth .reclink button:hover { color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
   .recgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:8px 0 4px; }
   .reccode { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 6px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:.86rem; letter-spacing:.08em; text-align:center; user-select:all; cursor:text; }
-  #auth .err { color:var(--danger); font-size:.82rem; min-height:18px; margin:6px 0; }
-  #auth .note { color:var(--muted); font-size:.8rem; line-height:1.55; margin-top:14px; border-top:1px solid var(--line); padding-top:10px; }
-  #auth .note summary { cursor:pointer; list-style:none; font-weight:600; color:var(--text); font-size:.82rem; }
-  #auth .note summary::-webkit-details-marker { display:none; }
-  #auth .note summary::after { content:" ▾"; opacity:.6; }
-  #auth .note[open] summary::after { content:" ▴"; }
-  #auth .note b { color:var(--text); }
+  #auth .err { color:var(--danger); font-size:.85rem; min-height:20px; margin:4px 0 10px; text-align:center; font-weight:500; }
   #auth[hidden] { display:none; }
 
   /* ─── Sidebar ─── */
@@ -313,9 +307,9 @@
   #ctx .reacts button { background:none; border:none; font-size:1.25rem; cursor:pointer; border-radius:8px; padding:2px 4px; }
   #ctx .reacts button:hover { background:color-mix(in srgb, var(--accent) 25%, transparent); transform:scale(1.15); }
 
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:70; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:70; padding:12px; box-sizing:border-box; }
   .modal.open { display:flex; }
-  .mbox { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; width:min(420px,92vw); max-height:80vh; overflow:auto; }
+  .mbox { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; width:100%; max-width:440px; max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; box-shadow:0 16px 48px rgba(0,0,0,.45); }
   .mbox h3 { margin:0 0 10px; font-size:1rem; }
   .mbox .rowm { display:flex; gap:10px; padding:8px; border-radius:8px; cursor:pointer; align-items:center; }
   .mbox .rowm:hover { background:color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -732,22 +726,6 @@
     <button class="go" id="aGo">Login</button>
     <div class="reclink"><button id="aRec">Forgot password? Use a recovery code</button></div>
   </div>
-  <details class="note">
-    <summary>Features &amp; how it works</summary>
-    <div style="margin-top:8px">
-    Register with one name + password. Passwords are stored as a server-side <i>scrypt hash</i> — we can't read the original.
-    After login you land straight in the <b>🌍 General</b> room to chat with everyone online.
-    Press <b>➕</b> to find other users and open 1-on-1 direct messages (DM).<br>
-    <b>Images &amp; video:</b> press 📎 (or paste/drag files) to send media — images are compressed in the browser first for speed, video up to 64MB.<br>
-    <b>Tukuk ID:</b> every account gets a permanent number (example <b>100042</b>). Friends can find you by that number even if you change your name — DMs and old messages never break.<br>
-    <b>Settings (⚙️):</b> change name &amp; bio, change password, friend list, find people, block/unblock, and sign out other devices.<br>
-    <b>📹 Calls:</b> in a DM, press 📹 or 📞 for direct video/voice calls between devices — the incoming screen shows <i>who</i> is calling (name, Tukuk ID, friend or not) before you answer.<br>
-    <b>🎭 Prank:</b> press the mask button in the send bar to show a fake fullscreen incoming call with a custom name — works even offline. Now with <b>direct dial</b>: enter a real phone number and T Chat opens your phone's dialer with it (call goes out from your own number), plus a 🔊 voice-line soundboard for speakerphone pranks.<br>
-    <b>📻 Sound Wave:</b> send a text (any length — long ones auto-split into numbered waves) as <i>sound</i> between two devices placed next to each other (ggwave, runs 100% locally) — works even when neither device has internet. 🪪 <b>My card</b> pairs Tukuk IDs by sound: the listener gets one-tap add-friend / DM buttons. Caught texts can be relayed straight into the chat with 📤.<br>
-    <b>📲 Install:</b> ⚙️ → App to install T Chat on Android/iOS/Windows/Linux/Huawei, or press <b>🌐 Download (all OS)</b> for the auto-pick page: APK directly on Android/Huawei/ChromeOS, PWA on Windows/Linux/macOS, Add to Home Screen on iOS.<br>
-    <b>Safety:</b> use a password you don't use elsewhere, and generate <b>recovery codes</b> in ⚙️ Security — one code can reset access if you forget the password.
-    </div>
-  </details>
 </div>
 
 <!-- ─── Chat UI ─── -->
@@ -853,8 +831,6 @@
   </div>
   <div class="pflabel">📞 Direct dial (real phone number)</div>
   <input id="pkPhone" type="tel" maxlength="22" inputmode="tel" placeholder="+60123456789 — optional" autocomplete="off">
-  <div class="pfmeta">Fill a number and press <b>📲 Dial &amp; prank</b>: T Chat opens your device's phone dialer with that number pre-filled (the real call goes out <b>from your own number</b> — caller-ID spoofing is illegal). The incoming screen then shows that number, and 🔊 <b>Board</b> gives one-tap voice lines for speakerphone pranks.</div>
-  <div class="pfmeta">A fake incoming-call screen appears fullscreen with ringtone &amp; vibration. While ringing, &ldquo;TukuCaller&rdquo; will <b>look up the ID</b> then show a tag + disguise report in the style of caller-ID apps &mdash; all <b>made up for laughs</b>, local only, no real call &amp; works even offline.</div>
   <div class="mbtns"><button id="pkCancel">Cancel</button><button id="pkDial">📲 Dial &amp; prank</button><button class="prim" id="pkGo">🎭 Call now</button></div>
 </div></div>
 
@@ -875,7 +851,6 @@
   <h3>👥 Find users</h3>
   <input id="pq" placeholder="Name or Tukuk ID (e.g. 100002)…" autocomplete="off" maxlength="20">
   <div id="plist"></div>
-  <div class="pfmeta" style="margin-top:6px">Press <b>Enter</b> after typing 6 digits to see who owns that ID.</div>
   <div class="mbtns"><button id="gmOpen">👥+ New Group</button><button class="prim" id="pclose">Close</button></div>
 </div></div>
 
@@ -1010,6 +985,12 @@
       <button data-w="5" aria-label="Bright blue wallpaper" title="Bright blue" style="background:linear-gradient(160deg,#39c1f5,#a7dcf5)"></button>
       <button data-w="6" aria-label="White wallpaper" title="White" style="background:linear-gradient(160deg,#ffffff,#dfe4ec)"></button>
     </div>
+    <div style="padding:14px 0 6px;font-size:.86rem;font-weight:600">Chat History Export</div>
+    <div class="mbtns" style="justify-content:flex-start;gap:8px">
+      <button id="stExportJson">📥 Export JSON</button>
+      <button id="stExportMd">📄 Export Markdown</button>
+    </div>
+    <div class="pfmeta">Download a backup file containing all messages from the currently open chat room or direct message.</div>
   </div>
 
   <div class="tab" id="tabApp" hidden>
@@ -1021,7 +1002,7 @@
       <div><b>🍎 iPhone &amp; iPad (iOS)</b><span>Safari → <i>Share</i> button → <i>Add to Home Screen</i>. (Automatic install is only available in Chrome/Edge.)</span></div>
       <div><b>🪟 Windows &amp; 🐧 Linux</b><span>Edge or Chrome → the <i>Install</i> icon in the address bar, or <i>⋮ → Apps → Install this site as an app</i>.</span></div>
       <div><b>📦 Download APK (Android · Beta)</b><span>Want to install without a store? Download <b>T Chat.apk</b> directly — a native wrapper (Android 6.0+) that opens this app fullscreen, including camera/mic calls &amp; attachments. This is a <b>beta version</b> — features are being tested and may change; a stable release follows. Open the file → allow &ldquo;unknown sources&rdquo; → Install.</span></div>
-      <div><b>🔒 Ruang peribadi T Chat</b><span id="tchatNote">Ruang tanpa enjin carian atau iklan. Sesi, notifikasi dan PWA kamu di sini berasingan daripada portal utama tukuk.org — lebih kemas dan selamat.</span></div>
+      <div><b>🔒 T Chat Private Space</b><span id="tchatNote">A dedicated space with no search engine or ads. Your session, notifications, and PWA here are separate from the main tukuk.org portal — cleaner and more secure.</span></div>
     </div>
     <div class="mbtns"><button class="prim" id="stApk">📥 Download T Chat.apk (Beta)</button><button id="stUniversal">🌐 Download (all OS)</button><button id="stApkPwa">🌐 Build your own (PWA Builder)</button></div>
     <div class="pfmeta">Once installed, T Chat opens without a browser bar, keeps your session, and can read chats and queue messages for the outbox even offline.</div>
@@ -2477,10 +2458,23 @@ window.addEventListener('error', (e) => {
   }
 
   // ── Devices + RTCPeerConnection ──
-  function getMedia(kind) {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('The browser needs HTTPS for camera/microphone.'));
-    const c = kind === 'audio' ? { audio: true } : { audio: true, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } };
-    return navigator.mediaDevices.getUserMedia(c);
+  async function getMedia(kind) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Camera/microphone access requires HTTPS or a secure browser context.');
+    try {
+      const c = kind === 'audio' ? { audio: true } : { audio: true, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } };
+      return await navigator.mediaDevices.getUserMedia(c);
+    } catch (err) {
+      console.warn('Media access error:', err);
+      if (kind === 'video') {
+        toast('Camera permission denied or unavailable — switching to voice call.');
+        try {
+          return await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err2) {
+          throw new Error('Microphone permission denied. Please allow microphone access in your browser settings.');
+        }
+      }
+      throw new Error('Microphone permission denied. Please allow microphone access in your browser settings.');
+    }
   }
   const sig = (to, ev, data) => (!to ? Promise.resolve() : post('/call', { to, ev, data: data || {} }).catch(() => {}));
 
@@ -4043,6 +4037,31 @@ window.addEventListener('error', (e) => {
     else { e.target.checked = false; toast('Push could not be enabled. Make sure the browser supports the Push API.'); }
   };
   $('stFont').oninput = e => { pref.font = +e.target.value; savePref(); applyPref(); };
+  $('stExportJson').onclick = () => {
+    const roomTitle = activeRoom ? (activeRoom.title || activeRoom.name || 'chat') : 'general';
+    const data = JSON.stringify({ room: roomTitle, exportedAt: new Date().toISOString(), messages: currentMessages || [] }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `tchat-export-${roomTitle.toLowerCase().replace(/[^a-z0-9]/g, '-')}.json`;
+    a.click(); URL.revokeObjectURL(url);
+    toast('Chat history exported as JSON.');
+  };
+
+  $('stExportMd').onclick = () => {
+    const roomTitle = activeRoom ? (activeRoom.title || activeRoom.name || 'chat') : 'general';
+    let md = `# T Chat Export — ${roomTitle}\nExported: ${new Date().toLocaleString()}\n\n---\n\n`;
+    for (const m of (currentMessages || [])) {
+      const time = new Date(m.time || Date.now()).toLocaleString();
+      md += `**${m.from || 'User'}** *(${time})*:\n> ${m.text || m.media || '[attachment]'}\n\n`;
+    }
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `tchat-export-${roomTitle.toLowerCase().replace(/[^a-z0-9]/g, '-')}.md`;
+    a.click(); URL.revokeObjectURL(url);
+    toast('Chat history exported as Markdown.');
+  };
   function markWalls() {
     for (const b of $('stWalls').querySelectorAll('button')) {
       const on = +b.dataset.w === +pref.wall;
@@ -4131,6 +4150,24 @@ window.addEventListener('error', (e) => {
   // Universal download page — auto-picks the APK (Android/Huawei/ChromeOS), PWA
   // (Windows/Linux/macOS) or Add to Home Screen (iOS) based on the visitor's OS.
   $('stUniversal').onclick = () => { location.href = '/download'; };
+
+  // ─── Auto-Update & Mesh Check ───
+  (async function() {
+    try {
+      const res = await fetch('/api/version');
+      const data = await res.json();
+      if (data && data.version) {
+        const localVer = localStorage.getItem('tchat_ver');
+        if (!localVer) {
+          localStorage.setItem('tchat_ver', data.version);
+        } else if (localVer !== data.version) {
+          localStorage.setItem('tchat_ver', data.version);
+          toast('⚡ T Chat updated! Reloading to apply latest changes...', 5000);
+          setTimeout(() => location.reload(true), 2500);
+        }
+      }
+    } catch { /* offline or no version endpoint */ }
+  })();
 
   // Custom domain: adjust notes & links when the app is opened on tchat.tukuk.org.
   const IS_TCHAT = /(^|\.)tchat\./i.test(location.hostname) || location.hostname === 'tchat.tukuk.org';

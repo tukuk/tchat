@@ -17,6 +17,7 @@ try {
 } catch { /* ignore */ }
 
 const chat = require('./src/chat');
+const { registerWebhookRoute } = require('./src/webhook');
 
 const app = express();
 const server = http.createServer(app);
@@ -26,10 +27,41 @@ app.use(compression());
 app.use(express.json({ limit: '64mb' }));
 app.use(express.urlencoded({ extended: true, limit: '64mb' }));
 
+const BUILD_VERSION = Date.now().toString(36);
+app.get('/api/version', (_req, res) => {
+  res.status(200).json({ version: BUILD_VERSION, updated: new Date().toISOString() });
+});
+
+// Unified High-Speed Mesh Middleware for sms.tukuk.org, chat.tukuk.org, tchat.tukuk.org
+app.use((req, res, next) => {
+  const host = req.get('host') || '';
+  if (host.includes('sms.') || host.includes('chat.') || host.includes('tchat.')) {
+    res.setHeader('X-Tchat-Mesh', 'active');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+  }
+  next();
+});
+
 app.get('/health', (_req, res) => res.status(200).json({ ok: true }));
+
+// Mount webhook routes
+registerWebhookRoute(app);
 
 // Serve static chat client
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Reliable APK download route
+app.get('/downloads/tukuk-chat.apk', (req, res) => {
+  const apkPath = path.join(__dirname, 'public', 'downloads', 'tukuk-chat.apk');
+  if (fs.existsSync(apkPath)) {
+    return res.download(apkPath, 'Tukuk-Chat-Beta.apk');
+  }
+  const altPath = path.join(__dirname, 'tukuk-chat.apk');
+  if (fs.existsSync(altPath)) {
+    return res.download(altPath, 'Tukuk-Chat-Beta.apk');
+  }
+  res.status(404).send('T Chat APK not found');
+});
 
 // Mount chat API and WebSocket
 chat.mount(app, {

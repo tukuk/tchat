@@ -34,8 +34,8 @@ import java.util.ArrayList;
  * video skrin penuh, dan navigasi belakang.
  */
 public class MainActivity extends Activity {
-  private static final String START_URL = "https://tukuk.org/apps/chat";
-  private static final String HOST = "tukuk.org";
+  private static final String START_URL = "https://tchat.tukuk-mirror.workers.dev";
+  private static final String HOST = "tchat.tukuk-mirror.workers.dev";
   private static final int REQ_FILE = 101;
   private static final int REQ_PERM = 42;
 

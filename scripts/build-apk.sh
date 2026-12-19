@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 APP_SLUG="${APP_SLUG:-chat}"
 APP_PKG="${APP_PKG:-org.tukuk.chat}"
 APP_LABEL="${APP_LABEL:-T Chat Beta}"
-APP_URL="${APP_URL:-https://tukuk.org/apps/chat}"
+APP_URL="${APP_URL:-https://tchat.tukuk-mirror.workers.dev}"
 APP_ICON="${APP_ICON:-public/icons/apps/chat-512.png}"
 APP_MEDIA="${APP_MEDIA:-1}"          # 1 => add camera/microphone permissions (WebRTC)
 APP_VC="${APP_VC:-3}"
