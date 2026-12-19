@@ -386,7 +386,7 @@ function register(name, pass) {
   const s = load();
   const clean = normalizeName(name);
   if (!clean) return { error: 'Name must be 2–20 characters (letters/numbers/spaces only).' };
-  if (String(pass || '').length < 4) return { error: 'Password must be at least 4 characters.' };
+  if (String(pass || '').length < 1) return { error: 'Password cannot be empty.' };
   if (s.users[key(clean)]) return { error: 'Name already taken. Try logging in.' };
   if (/^\d{6}$/.test(key(clean))) return { error: 'Name cannot be 6 digits (Tukuk ID format).' };
   const salt = crypto.randomBytes(16).toString('hex');

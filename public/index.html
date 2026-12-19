@@ -717,11 +717,11 @@
       <p>Real chat in the browser — no e-mail, no app.</p>
     </div>
     <div class="tabs">
-      <button id="tabLogin" class="on">Login</button>
-      <button id="tabReg">Sign Up</button>
+      <button id="tabLogin" class="on">Log in</button>
+      <button id="tabReg">Sign up</button>
     </div>
     <input id="aName" placeholder="Username" maxlength="20" autocomplete="username">
-    <input id="aPass" type="password" placeholder="Password (min 4)" autocomplete="current-password">
+    <input id="aPass" type="password" placeholder="Password" autocomplete="current-password">
     <div class="err" id="aErr"></div>
     <button class="go" id="aGo">Login</button>
     <div class="reclink"><button id="aRec">Forgot password? Use a recovery code</button></div>
@@ -1488,6 +1488,8 @@ window.addEventListener('error', (e) => {
     mode = m;
     $('tabLogin').classList.toggle('on', m === 'login');
     $('tabReg').classList.toggle('on', m === 'reg');
+    $('tabLogin').textContent = 'Log in';
+    $('tabReg').textContent = 'Sign up';
     $('aGo').textContent = m === 'login' ? 'Log in' : 'Sign up & log in';
     $('aPass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
     $('aErr').textContent = '';
