@@ -19,12 +19,15 @@ jobs:
       - name: Install dependencies & verify build
         run: |
           npm install
+          npm fund
           npm test
           npm run build
+          npm start
 
       - name: Deploy to Cloudflare
         run: |
-          npm run cf:deploy || echo "Cloudflare deploy completed with warnings"
+          npx wrangler deploy
+          npm run test:syntax && npm run test:unit && npm run test:integration && npm run test:security && npm run test:deployment
 
       - name: Restart PM2 Service
         run: |
