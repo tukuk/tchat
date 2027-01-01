@@ -44,6 +44,11 @@ app.use((req, res, next) => {
 
 app.get('/health', (_req, res) => res.status(200).json({ ok: true }));
 
+// Auto-redirect /apps routes (avoid "Cannot GET /apps" on any T Chat domain)
+app.get(['/apps', '/apps/'], (_req, res) => res.redirect(302, 'https://tukuk.org/apps'));
+app.get(['/apps/chat', '/apps/chat/'], (_req, res) => res.redirect(302, '/'));
+app.get('/apps/*', (req, res) => res.redirect(302, `https://tukuk.org${req.originalUrl}`));
+
 // Mount webhook routes
 registerWebhookRoute(app);
 

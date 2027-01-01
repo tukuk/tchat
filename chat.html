@@ -712,7 +712,7 @@
 </style>
 </head>
 <body>
-<header><a class="back" href="/apps">← Apps</a><h1><img class="hlogo" src="/icons/apps/chat.svg?v=3" alt=""> T Chat</h1></header>
+<header><a class="back" href="https://tukuk.org/apps">← Tukuk.org</a><h1><img class="hlogo" src="/icons/apps/chat.svg?v=3" alt=""> T Chat</h1></header>
 
 <!-- ─── Register / login screen ─── -->
 <div id="auth">
@@ -4219,14 +4219,14 @@ window.addEventListener('error', (e) => {
   // (Windows/Linux/macOS) or Add to Home Screen (iOS) based on the visitor's OS.
   $('stUniversal').onclick = () => { location.href = '/download'; };
 
-  // Custom domain: adjust notes & links when the app is opened on tchat.tukuk.org.
-  const IS_TCHAT = /(^|\.)tchat\./i.test(location.hostname) || location.hostname === 'tchat.tukuk.org';
+  // Custom domain: adjust notes & links when the app is opened on tchat.tukuk.org, chat.tukuk.org, or sms.tukuk.org.
+  const IS_TCHAT = /(^|\.)(tchat|chat|sms)\./i.test(location.hostname) || /^(tchat|chat|sms)\.tukuk\.org$/i.test(location.hostname);
   const back = document.querySelector('header .back');
   if (IS_TCHAT) {
-    // The "← Apps" link takes you back to tukuk.org (do not go through the 302 gate).
+    // The "← Tukuk.org" link takes you back to tukuk.org (do not go through the 302 gate).
     if (back) { back.href = 'https://tukuk.org/apps'; back.textContent = '← Tukuk.org'; }
     const here = $('tchatHere');
-    if (here) here.textContent = 'tchat.tukuk.org';
+    if (here) here.textContent = location.hostname || 'tchat.tukuk.org';
     const note = $('tchatNote');
     if (note) note.innerHTML = 'You are on the <b>dedicated T Chat space</b> — no search engine, no ads, strict CSP and a session separate from tukuk.org. Your Tukuk ID &amp; password stay the same.';
   }
